@@ -1,0 +1,44 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Partener - Login Test</title>
+</head>
+<body>
+  <h2>Studio Partener</h2>
+  <h3>Email Login Test</h3>
+  <p id="status">Checking login...</p>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const SUPABASE_URL = https://ldxmoqrcopwaburxvnqq.supabase.co
+    const SUPABASE_KEY = sb_publishable_TykjVeUeY6tbixiM4H1wvQ_Yaz_o4b2
+
+    const status = document.getElementById("status");
+
+    async function checkLogin() {
+      try {
+        const client = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_KEY
+        );
+
+        const { data, error } = await client.auth.getSession();
+
+        if (error) throw error;
+
+        status.textContent = data.session
+          ? "Login successful! Welcome to Studio Partener."
+          : "Page ready. Please sign in using your email link.";
+
+      } catch (error) {
+        status.textContent = "Error: " + error.message;
+      }
+    }
+
+    checkLogin();
+  </script>
+</body>
+</html>
