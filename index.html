@@ -4,41 +4,65 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Studio Partener - Login Test</title>
+  <title>Studio Partener Login</title>
 </head>
 <body>
   <h2>Studio Partener</h2>
-  <h3>Email Login Test</h3>
-  <p id="status">Checking login...</p>
+  <h3>Email Login</h3>
+
+  <input id="email" type="email" placeholder="Enter your email">
+  <button id="send">Send Login Link</button>
+
+  <p id="status">Page ready.</p>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const SUPABASE_URL = https://ldxmoqrcopwaburxvnqq.supabase.co
-    const SUPABASE_KEY = sb_publishable_TykjVeUeY6tbixiM4H1wvQ_Yaz_o4b2
+    const SUPABASE_URL =
+      "https://ldxmoqrcopwaburxvnqq.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_TykjVeUeY6tbixiM4H1wvQ_Yaz_o4b2";
+
+    const client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
 
     const status = document.getElementById("status");
 
-    async function checkLogin() {
-      try {
-        const client = window.supabase.createClient(
-          SUPABASE_URL,
-          SUPABASE_KEY
-        );
-
-        const { data, error } = await client.auth.getSession();
-
-        if (error) throw error;
-
-        status.textContent = data.session
-          ? "Login successful! Welcome to Studio Partener."
-          : "Page ready. Please sign in using your email link.";
-
-      } catch (error) {
+    client.auth.getSession().then(({ data, error }) => {
+      if (error) {
         status.textContent = "Error: " + error.message;
+      } else if (data.session) {
+        status.textContent =
+          "Login successful! Welcome to Studio Partener.";
+      } else {
+        status.textContent = "Enter your email to login.";
       }
-    }
+    });
 
-    checkLogin();
+    document.getElementById("send").onclick = async () => {
+      const email = document.getElementById("email").value.trim();
+
+      if (!email) {
+        status.textContent = "Please enter your email.";
+        return;
+      }
+
+      status.textContent = "Sending login link...";
+
+      const { error } = await client.auth.signInWithOtp({
+        email: email,
+        options: {
+          emailRedirectTo: window.location.origin +
+            window.location.pathname
+        }
+      });
+
+      status.textContent = error
+        ? "Error: " + error.message
+        : "Login link sent! Check your email.";
+    };
   </script>
 </body>
 </html>
